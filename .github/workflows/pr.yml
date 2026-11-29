@@ -30,7 +30,7 @@ jobs:
       -
         name: Detect changed components
         id: changed-components
-        uses: slingshot-pipelines/action-components-changed@v1
+        uses: slingshot-pipelines/action-components-changed@claude/trusting-noether-i7gc1n
 
   test-action:
     runs-on: ubuntu-latest
