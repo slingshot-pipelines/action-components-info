@@ -18,14 +18,47 @@ concurrency:
 
 jobs:
 
+  test-action:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        uses: actions/checkout@v7
+      -
+        name: Run the action from this checkout
+        id: components-info
+        uses: ./
+      -
+        name: Verify output
+        env:
+          INFO: ${{ steps.components-info.outputs.info }}
+        run: |
+          if [[ -z "$INFO" ]]; then
+            >&2 echo "::error::The action produced no info output"
+            exit 1
+          fi
+
+          if ! echo "$INFO" | jq -e 'type == "object"' >/dev/null; then
+            >&2 echo "::error::The info output is not a valid JSON object"
+            exit 1
+          fi
+
+          echo "$INFO" | jq .
+          echo "$INFO" | jq -e '
+            .["action"].fullname == "action-components-info/action"
+            and .["action"]["source-language"] == "node"
+            and .[".components"].type == "components"
+            and .["github-workflows"].type == "github-workflows"'
+
   lint:
-    uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v0
+    uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v1
     with:
-      COMPONENT: action
+      COMPONENTS: '["action"]'
     secrets: inherit
 
   pr-ready:
-    needs: lint
+    needs:
+      - test-action
+      - lint
     runs-on: ubuntu-latest
     steps:
       -
