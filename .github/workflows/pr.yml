@@ -18,14 +18,53 @@ concurrency:
 
 jobs:
 
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed-components: ${{ steps.changed-components.outputs.changed-components }}
+      changed-component-types: ${{ steps.changed-components.outputs.changed-component-types }}
+      changed-components-by-type: ${{ steps.changed-components.outputs.changed-components-by-type }}
+    steps:
+      -
+        uses: actions/checkout@v7
+      -
+        name: Detect changed components
+        id: changed-components
+        uses: slingshot-pipelines/action-components-changed@v1
+
+  test-action:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        uses: actions/checkout@v7
+      -
+        name: Run the action from this checkout
+        id: components-info
+        uses: ./
+      -
+        name: Verify output
+        env:
+          INFO: ${{ steps.components-info.outputs.info }}
+        run: |
+          echo "$INFO" | jq .
+          echo "$INFO" | jq -e '
+            .["action"].fullname == "action-components-info/action"
+            and .["action"]["source-language"] == "node"
+            and .[".components"].type == "components"
+            and .["github-workflows"].type == "github-workflows"'
+
   lint:
+    needs: detect-changes
     uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v0
     with:
       COMPONENT: action
     secrets: inherit
 
   pr-ready:
-    needs: lint
+    needs:
+      - detect-changes
+      - test-action
+      - lint
     runs-on: ubuntu-latest
     steps:
       -
