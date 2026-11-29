@@ -18,20 +18,6 @@ concurrency:
 
 jobs:
 
-  detect-changes:
-    runs-on: ubuntu-latest
-    outputs:
-      changed-components: ${{ steps.changed-components.outputs.changed-components }}
-      changed-component-types: ${{ steps.changed-components.outputs.changed-component-types }}
-      changed-components-by-type: ${{ steps.changed-components.outputs.changed-components-by-type }}
-    steps:
-      -
-        uses: actions/checkout@v7
-      -
-        name: Detect changed components
-        id: changed-components
-        uses: slingshot-pipelines/action-components-changed@claude/trusting-noether-i7gc1n
-
   test-action:
     runs-on: ubuntu-latest
     steps:
@@ -54,7 +40,6 @@ jobs:
             and .["github-workflows"].type == "github-workflows"'
 
   lint:
-    needs: detect-changes
     uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v0
     with:
       COMPONENT: action
@@ -62,7 +47,6 @@ jobs:
 
   pr-ready:
     needs:
-      - detect-changes
       - test-action
       - lint
     runs-on: ubuntu-latest
