@@ -17,7 +17,3 @@ No inputs.
 |  info  | string | JSON map of components info |
 
 <!-- AUTO-DOC-OUTPUT:END -->
-
-| Output | Description |
-|--------|-------------|
-| `info` | JSON map of components info |
