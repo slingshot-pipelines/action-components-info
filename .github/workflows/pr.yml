@@ -32,6 +32,16 @@ jobs:
         env:
           INFO: ${{ steps.components-info.outputs.info }}
         run: |
+          if [[ -z "$INFO" ]]; then
+            >&2 echo "::error::The action produced no info output"
+            exit 1
+          fi
+
+          if ! echo "$INFO" | jq -e 'type == "object"' >/dev/null; then
+            >&2 echo "::error::The info output is not a valid JSON object"
+            exit 1
+          fi
+
           echo "$INFO" | jq .
           echo "$INFO" | jq -e '
             .["action"].fullname == "action-components-info/action"
