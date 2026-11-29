@@ -1,5 +1,5 @@
 name: Parse the .components directory
-description: ""
+description: Parse the .components directory and output a JSON map of component info
 
 inputs: {}
 
