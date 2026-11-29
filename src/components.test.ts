@@ -1,9 +1,12 @@
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildComponentsInfo } from './components.js'
+import { createValidators } from './schemas.js'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dirs: string[] = []
 
 function fixture(files: Record<string, string>): string {
@@ -75,5 +78,31 @@ describe('buildComponentsInfo', () => {
   it('omits github-workflows when the directory is absent', () => {
     const root = fixture({ '.components/info.yml': 'project: p\n' })
     expect(Object.keys(buildComponentsInfo(root))).toEqual(['.components'])
+  })
+})
+
+describe('buildComponentsInfo with schemas', () => {
+  const schemasDir = path.resolve(__dirname, '../../jsonschemas/schemas')
+  const PREFIX =
+    'https://raw.githubusercontent.com/slingshot-pipelines/jsonschemas/main/schemas/'
+  const load = async (uri: string) =>
+    JSON.parse(fs.readFileSync(path.join(schemasDir, uri.slice(PREFIX.length)), 'utf8'))
+
+  it.skipIf(!fs.existsSync(schemasDir))('applies defaults and validates', async () => {
+    const validators = await createValidators(load)
+    const root = fixture({
+      '.components/info.yml': 'project: proj\n',
+      '.components/m/info.yml':
+        'component: m\ntype: terraform-module\n'
+    })
+    const result = buildComponentsInfo(root, validators)
+    expect(result.m.path).toBe('.')
+    expect(result.m['tag-prefix']).toBe('v')
+
+    const bad = fixture({
+      '.components/info.yml': 'project: proj\n',
+      '.components/x/info.yml': 'component: x\ntype: nope\n'
+    })
+    expect(() => buildComponentsInfo(bad, validators)).toThrow(/is invalid/)
   })
 })
