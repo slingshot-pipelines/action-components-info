@@ -50,9 +50,9 @@ jobs:
             and .["github-workflows"].type == "github-workflows"'
 
   lint:
-    uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v0
+    uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v1
     with:
-      COMPONENT: action
+      COMPONENTS: '["action"]'
     secrets: inherit
 
   pr-ready:
