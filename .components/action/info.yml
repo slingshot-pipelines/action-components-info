@@ -4,4 +4,4 @@ component: action
 type: github-action
 
 path: .
-source-language: composite
+source-language: node
